@@ -15,11 +15,16 @@ type TaskAction =
 
 // INITIAL STATE
 export const getTasksInitialState = (): TaskState => {
-  return {
-    tasks: [],
-    completed: 0,
-    progress: 0,
-  };
+  const localStorageState = localStorage.getItem("tasks");
+
+  if (!localStorageState)
+    return {
+      tasks: [],
+      completed: 0,
+      progress: 0,
+    };
+
+  return JSON.parse(localStorageState);
 };
 
 // REDUCER

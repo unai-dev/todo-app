@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useEffect, useReducer } from "react";
 
 import { ProgressBar } from "./components/shared/ProgressBar";
 import { AddBar } from "./components/shared/AddBar";
@@ -12,6 +12,10 @@ import {
 
 export const TodoApp = () => {
   const [state, dispatch] = useReducer(taskReducer, getTasksInitialState());
+
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(state));
+  }, [state]);
 
   const { tasks, completed, progress } = state;
 
