@@ -14,10 +14,12 @@ type TaskAction =
   | { type: "DELETE_TODO"; payload: number };
 
 // INITIAL STATE
-export const taskInitialState: TaskState = {
-  tasks: [],
-  completed: 0,
-  progress: 0,
+export const getTasksInitialState = (): TaskState => {
+  return {
+    tasks: [],
+    completed: 0,
+    progress: 0,
+  };
 };
 
 // REDUCER
@@ -36,10 +38,13 @@ export const taskReducer = (
         priority: "media",
       };
 
+      const currentTodos = [...state.tasks, newTask];
+      const completedTodos = currentTodos.filter((todo) => todo.done).length;
+
       return {
         ...state,
-        tasks: [...state.tasks, newTask],
-        progress: 0,
+        tasks: currentTodos,
+        progress: Math.round((completedTodos / currentTodos.length) * 100),
       };
     }
 
@@ -47,12 +52,13 @@ export const taskReducer = (
       const currentTodos = state.tasks.map((task) =>
         task.id === action.payload ? { ...task, done: !task.done } : task,
       );
+      const completedTodos = currentTodos.filter((todo) => todo.done).length;
 
       return {
         ...state,
         tasks: currentTodos,
         completed: currentTodos.filter((t) => t.done).length,
-        progress: Math.round((state.completed + 1 / currentTodos.length) * 100),
+        progress: Math.round((completedTodos / currentTodos.length) * 100),
       };
     }
     case "DELETE_TODO": {
@@ -64,7 +70,9 @@ export const taskReducer = (
         ...state,
         tasks: currentTodos,
         completed: completedTodos,
-        progress: Math.round((completedTodos / currentTodos.length - 1) * 100),
+        progress: currentTodos.length
+          ? Math.round((completedTodos / currentTodos.length) * 100)
+          : 0,
       };
     }
     default:

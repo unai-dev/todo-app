@@ -1,42 +1,26 @@
-import { useState } from "react";
+import { useReducer } from "react";
 
-import type { Task } from "./tasks/interfaces/task.interface";
 import { ProgressBar } from "./components/shared/ProgressBar";
 import { AddBar } from "./components/shared/AddBar";
 import { TaskList } from "./tasks/components/TaskList";
 import { TaskHeader } from "./tasks/components/TaskHeader";
 import { CustomFooter } from "./components/shared/CustomFooter";
+import {
+  getTasksInitialState,
+  taskReducer,
+} from "./tasks/reducer/tasks.reducer";
 
 export const TodoApp = () => {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [state, dispatch] = useReducer(taskReducer, getTasksInitialState());
 
-  const toggle = (id: number) =>
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, done: !task.done } : task,
-      ),
-    );
+  const { tasks, completed, progress } = state;
 
-  const remove = (id: number) =>
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+  const toggle = (id: number) => dispatch({ type: "TOGGLE_TODO", payload: id });
 
-  const addTask = (text: string) => {
-    if (text.trim() === "") return;
+  const remove = (id: number) => dispatch({ type: "DELETE_TODO", payload: id });
 
-    const newTask: Task = {
-      id: Date.now(),
-      text: text.trim(),
-      done: false,
-      priority: "media",
-    };
-
-    setTasks([...tasks, newTask]);
-  };
-
-  const doneCount = tasks.filter((t) => t.done).length;
-  const progress = tasks.length
-    ? Math.round((doneCount / tasks.length) * 100)
-    : 0;
+  const addTask = (text: string) =>
+    dispatch({ type: "ADD_TODO", payload: text });
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:py-12">
@@ -45,7 +29,7 @@ export const TodoApp = () => {
 
       {/* Progress card */}
       <ProgressBar
-        doneCount={doneCount}
+        doneCount={completed}
         progress={progress}
         total={tasks.length}
       />
