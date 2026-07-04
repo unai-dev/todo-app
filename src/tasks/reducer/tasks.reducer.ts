@@ -35,7 +35,6 @@ export const taskReducer = (
         id: Date.now(),
         text: action.payload.trim(),
         done: false,
-        priority: "media",
       };
 
       const currentTodos = [...state.tasks, newTask];

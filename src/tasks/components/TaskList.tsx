@@ -2,7 +2,6 @@ import type { FC } from "react";
 import type { Task } from "../interfaces/task.interface";
 import { cn } from "@/lib/utils";
 import { Check, Trash2 } from "lucide-react";
-import { priorityStyles } from "../constants/priorityStyles";
 
 interface Props {
   tasks: Task[];
@@ -63,16 +62,6 @@ export const TaskList: FC<Props> = ({ tasks, onUpdate, onDelete }) => {
                 >
                   {task.text}
                 </p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-[0.7rem] font-700 capitalize",
-                      priorityStyles[task.priority],
-                    )}
-                  >
-                    {task.priority}
-                  </span>
-                </div>
               </div>
 
               <button
